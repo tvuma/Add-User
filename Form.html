@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+        crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <title>Document</title>
+</head>
+<body>
+    <div class="container ">
+        <h1 class="h">Add User</h1>
+        <form id="myform">
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name"  placeholder="Enter your name">
+                <p id="msg"></p>
+            </div>
+             <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="text" class="form-control" id="email" name="name" placeholder="Enter your email">
+                <p id="emailmsg"></p>
+            </div> 
+            <div class="mb-3">
+                <label for="status">Working Status</label>
+                <select id="status" class="form-control">
+                    <option value="active" selected>Active</option>
+                    <option value="inactive">Inactive</option>
+
+                </select>
+
+            </div>
+            <div class="mb-3">
+                <h1 class="fs-5">Gender</h1>
+                <input type="radio" id="gmale" value="male" name="gender" checked>
+                <label for="gmale">Male</label>
+                <input type="radio" id="gfemale" value="female" class="ml-3" name="gender">
+                <label for="gfemale">Female</label>
+
+                
+
+
+            </div>
+            <button type="submit" class="btn btn-primary">Submit</button>
+
+        </form>
+    </div>
+<script>
+    let myform = document.getElementById("myform");
+    let nameinput = document.getElementById("name");
+    let emailinput = document.getElementById("email");
+    let msg = document.getElementById("msg");
+    let emailmsg = document.getElementById("emailmsg");
+    let workingStatus = document.getElementById("status");
+    let gendermale = document.getElementById("gmale");
+    let genderfemale = document.getElementById("gfemale");
+
+    let FormData = {
+        name:"",
+        email:"",
+        status:"active",
+        gender:'male'
+    }
+
+    myform.addEventListener("submit", function(event){
+        event.preventDefault();
+        submitData(FormData);
+        validateFormData(FormData);
+      
+    })
+    nameinput.addEventListener("change",function(event){
+        if (event.target.value===""){
+            msg.textContent="Required*";
+            msg.style.color="red";
+
+        }
+        else{
+            msg.textContent="";
+        }
+        FormData.name =event.target.value;
+    })
+    emailinput.addEventListener("change",function(event){
+        if (event.target.value===""){
+            emailmsg.textContent="Required*";
+            emailmsg.style.color="red";
+
+        }
+        else{
+            emailmsg.textContent="";
+        }
+        FormData.email= event.target.value;
+    }) 
+    
+
+    workingStatus.addEventListener("change",function(event){
+        FormData.status= event.target.value;
+    });
+    gendermale.addEventListener("change",function(event){
+        FormData.gender= event.target.value;
+
+    });
+    genderfemale.addEventListener("change",function(event){
+       FormData.gender= event.target.value; 
+    });
+
+
+    function validateFormData(FormData) {
+        let {name, email} = FormData;
+        if (name === "") {
+            msg.textContent = "Required*";
+            msg.style.color = "red";
+           
+        } 
+        if (email === "") {
+            emailmsg.textContent = "Required*";
+            emailmsg.style.color = "red";
+           
+        }
+    }
+
+    function submitData(FormData){
+        let options ={
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                Accept:"application/json",
+                Authorization:"Bearer 5e3f4d9fed5034b4c916697e0e95b1b354b00342c838be6086675ec068fa6555"
+    },
+            body:JSON.stringify(FormData)
+        };
+        fetch("https://gorest.co.in/public-api/users",options)
+        .then(function(response){
+            return response.json();
+        })
+        .then(function(data){
+            console.log(data);
+            if(data.code===422){
+                if(data.data[0].message==="has already been taken"){
+                    emailmsg.textContent="Email already exists";
+                    emailmsg.style.color="red";
+                }
+            ;
+            }
+            
+        })
+    }
+            
+
+
+
+   
+</script>
+    
+</body>
+</html>
